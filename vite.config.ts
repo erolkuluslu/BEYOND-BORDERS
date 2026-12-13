@@ -2,11 +2,14 @@ import { localCheck } from './scripts/local-check'
 import { playlistSchema } from './shared/playlists'
 import { defineConfig } from 'vite'
 import { existsSync, readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import tailwind from '@tailwindcss/postcss'
 
 // Ship local typefaces and the dependency-free StPageFlip browser bundle.
 // The reader can also run from a downloaded archive without a web server.
-const bundle = 'node_modules/page-flip/dist/page-flip.browser.js'
+const bundle = existsSync('node_modules/page-flip/package.json')
+  ? createRequire(import.meta.url).resolve('page-flip')
+  : undefined
 const fonts = ['caveat', 'cormorant-garamond'].flatMap((name) =>
   ['latin', 'latin-ext'].map((subset) => name + '/files/' + name + '-' + subset + '-500-normal.woff2'),
 )
@@ -19,7 +22,8 @@ export default defineConfig({
     {
       name: 'book-assets',
       transformIndexHtml(html) {
-        const library = existsSync(bundle) ? '<script>' + readFileSync(bundle, 'utf8') + '</script>' : ''
+        if (!bundle && process.env.CI) throw Error('Missing page-flip browser bundle')
+        const library = bundle ? '<script>' + readFileSync(bundle, 'utf8') + '</script>' : ''
         const styles = fonts
           .map((font) => {
             const file = 'node_modules/@fontsource/' + font
