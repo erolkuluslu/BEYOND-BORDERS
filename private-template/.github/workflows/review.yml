@@ -1,0 +1,102 @@
+name: Publish a contribution
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  publish:
+    if: >-
+      github.event.repository.private == true &&
+      github.ref == 'refs/heads/main' &&
+      github.event.issue.user.login == (vars.SUBMISSION_OWNER || vars.REVIEW_OWNER) &&
+      startsWith(github.event.issue.title, 'Publish memory-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      ISSUE: ${{ github.event.issue.number }}
+      SITE: ${{ vars.PUBLIC_REPO }}
+    steps:
+      - name: Require an open issue pointing to the exact invitation-authorised commit
+        id: snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ORIGINAL_TITLE: ${{ github.event.issue.title }}
+        run: |
+          set -euo pipefail
+          [[ "$ISSUE" =~ ^[1-9][0-9]*$ ]] || exit 1
+          [[ "$SITE" =~ ^[A-Za-z0-9-]+/[A-Za-z0-9_.-]+$ ]] || exit 1
+          title=$(gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE" --jq 'select(.state == "open" and (.pull_request | not)) | .title')
+          [[ "$title" =~ ^Publish\ (memory-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\ ([0-9a-f]{40})$ ]] || exit 1
+          id=${BASH_REMATCH[1]}
+          sha=${BASH_REMATCH[2]}
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/direct/$id" --jq .object.sha)" == "$sha" ]] || exit 1
+          [[ "$title" == "$ORIGINAL_TITLE" ]] || exit 1
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - name: Fetch public main without private credentials
+        run: git clone --branch main --depth 1 "https://github.com/$SITE.git" site
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.snapshot.outputs.sha }}
+          path: snapshot
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Validate the isolated snapshot and build locally
+        working-directory: site
+        env:
+          ID: ${{ steps.snapshot.outputs.id }}
+        run: |
+          set -euo pipefail
+          npm install --ignore-scripts --no-audit --no-fund
+          source_dir="$GITHUB_WORKSPACE/snapshot/$ID"
+          dest="public/memories/$ID"
+          [[ -d "$source_dir" && ! -L "$source_dir" && ! -e "$dest" && ! -L "$dest" ]] || exit 1
+          [[ -z "$(find "$source_dir" -mindepth 1 ! -type f -print -quit)" ]] || exit 1
+          npm run verify-memory -- "$source_dir"
+          mkdir -p public/memories
+          cp -R "$source_dir" "$dest"
+          git add -- "$dest"
+          npm run build
+          bytes=$(du -sb dist | cut -f1)
+          (( bytes > 0 && bytes < 750000000 )) || exit 1
+      - name: Confirm the request is still open
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ID: ${{ steps.snapshot.outputs.id }}
+          SHA: ${{ steps.snapshot.outputs.sha }}
+        run: |
+          title=$(gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE" --jq 'select(.state == "open") | .title')
+          [[ "$title" == "Publish $ID $SHA" ]] || exit 1
+      - name: Publish only this folder in a fast-forward push
+        working-directory: site
+        env:
+          GH_TOKEN: ${{ secrets.PUBLICATION_TOKEN }}
+          ID: ${{ steps.snapshot.outputs.id }}
+        run: |
+          set -euo pipefail
+          git config user.name "Beyond Borders"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add page $ID" -- "public/memories/$ID"
+          # Concurrent contributions may have advanced main. Recheck the
+          # combined site size before retrying a fast-forward push.
+          for attempt in 1 2 3 4; do
+            if git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:main; then
+              exit 0
+            fi
+            sleep "$((attempt * 2))"
+            git fetch origin main
+            git rebase FETCH_HEAD
+            npm run build
+          done
+          exit 1
+      - name: Mark as published
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue close "$ISSUE" --repo "$GITHUB_REPOSITORY" --comment "Published. Check the Pages deployment in the public repository."

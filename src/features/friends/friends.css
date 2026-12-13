@@ -1,0 +1,479 @@
+.directory {
+  max-width: 1280px;
+  margin: auto;
+  padding-bottom: 50px;
+}
+.directory-heading,
+.map-note,
+.map-note button,
+.back,
+.chosen,
+.find,
+.month,
+.view-switch,
+.view-switch a,
+.visit h2,
+.visit-actions,
+.city-index {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.directory-heading,
+.map-note,
+.month,
+.visit-actions {
+  justify-content: space-between;
+}
+.directory-heading {
+  margin: 38px 0;
+}
+.directory-heading h1 {
+  font-size: clamp(38px, 4vw, 60px);
+  letter-spacing: -0.04em;
+}
+.back,
+.directory .textlink {
+  color: var(--wine);
+  font-size: 15px;
+}
+.places-layout {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 4%;
+  align-items: start;
+}
+.places-layout > *,
+.entry > * {
+  min-width: 0;
+}
+.map-frame,
+.keepsake,
+.polaroid {
+  background: #fffaef;
+  padding: 12px;
+  box-shadow:
+    0 6px 16px #47362226,
+    0 1px 2px #47362236;
+}
+.map-frame {
+  transform: rotate(-1deg);
+  margin: 7px 0 23px;
+}
+.map-frame:before,
+.keepsake:before,
+.snapshot:before {
+  content: '';
+  position: absolute;
+  z-index: 5;
+  left: 35%;
+  width: 30%;
+  top: -10px;
+  height: 26px;
+  transform: rotate(3deg);
+  background: #d9bd899c url('/assets/grain.svg');
+  pointer-events: none;
+}
+.atlas {
+  position: relative;
+  overflow: hidden;
+  background: #c6d9cd;
+  aspect-ratio: 1.55;
+  border: 1px solid #6f68468a;
+  isolation: isolate;
+}
+.atlas .land,
+.routes,
+.atlas:after {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+}
+.routes,
+.atlas:after {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.atlas:after {
+  content: '';
+  background:
+    linear-gradient(to right, #684e271f 1px, transparent 1px) 0 0/10% 100%,
+    linear-gradient(#684e271f 1px, transparent 1px) 0 0/100% 14.28%,
+    linear-gradient(
+      to right,
+      #75541c24,
+      transparent 5%,
+      transparent 31%,
+      #60472824 33%,
+      #fffcdb52 34%,
+      transparent 38%,
+      transparent 65%,
+      #60472824 66%,
+      #fffcdb52 67%,
+      transparent 72%
+    ),
+    url('/assets/grain.svg');
+  box-shadow: inset 0 0 30px #87653d42;
+  mix-blend-mode: multiply;
+}
+.routes path {
+  fill: none;
+  stroke: var(--wine);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+.compass {
+  position: absolute;
+  bottom: 6%;
+  left: 5%;
+  color: #67473999;
+}
+.pin {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+}
+.pin span {
+  background: radial-gradient(circle at 30% 23%, #ffd1ac 2%, #ba493c 23%, #661a21 76%);
+  height: 15px;
+  width: 15px;
+  border-radius: 100%;
+  box-shadow:
+    1px 3px 4px #422b198c,
+    0 0 0 1px #fff3cc;
+}
+.pin.origin span {
+  background: radial-gradient(circle at 30% 23%, #ffedb9, #a58340 44%, #6a4323);
+}
+.pin:hover span,
+.pin[aria-pressed='true'] span {
+  box-shadow:
+    0 0 0 5px #fff8df88,
+    0 0 0 6px var(--wine);
+}
+.pin b {
+  position: absolute;
+  top: 97%;
+  background: #fff7e2;
+  box-shadow: 1px 2px 3px #442e1b4a;
+  font: 500 19px/1.2 var(--hand);
+  padding: 2px 9px;
+  white-space: nowrap;
+  transform: rotate(-4deg);
+  pointer-events: none;
+}
+.map-note {
+  padding: 10px 6px 1px;
+  font: 500 clamp(18px, 2vw, 26px) var(--hand);
+}
+.map-note button,
+.city-index button {
+  font:
+    500 14px 'Avenir Next',
+    Arial,
+    sans-serif;
+  color: var(--wine);
+  white-space: nowrap;
+}
+.city-index {
+  flex-wrap: wrap;
+}
+.city-index button {
+  border-bottom: 1px dashed var(--rule);
+  padding: 7px 5px;
+}
+.city-index button[aria-pressed='true'],
+.portrait-pick[aria-pressed='true'] {
+  background: var(--wine);
+  color: var(--paper);
+}
+.view-switch {
+  border-bottom: 1px solid var(--rule);
+  gap: 22px;
+}
+.view-switch a {
+  padding: 8px 0 12px;
+  color: var(--olive);
+  font-size: 17px;
+}
+.view-switch a[aria-current] {
+  color: var(--wine);
+  border-bottom: 2px solid;
+  font-weight: 600;
+}
+.find,
+.month {
+  margin: 18px 0;
+  background: #fffbef85;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 11px 15px;
+}
+.find input {
+  min-width: 0;
+  flex: 1;
+}
+.people {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 14px;
+  margin-top: 24px;
+}
+.polaroid {
+  transform: rotate(-2deg);
+  width: 100%;
+  word-break: break-word;
+}
+.people article:nth-child(even) .polaroid {
+  transform: rotate(2deg);
+}
+.people article .polaroid:hover {
+  transform: translateY(-4px);
+}
+.polaroid img,
+.no-photo {
+  aspect-ratio: 1;
+  object-fit: cover;
+  width: 100%;
+}
+.no-photo {
+  background: #e2d9bf;
+  display: grid;
+  place-items: center;
+  color: var(--olive);
+  font: 500 72px var(--hand);
+}
+.polaroid strong {
+  display: block;
+  color: var(--wine);
+  font: 500 25px/1.2 var(--hand);
+  margin-top: 8px;
+}
+.friend-detail,
+.empty-list {
+  text-align: center;
+}
+.friend-detail {
+  padding: 22px;
+  min-width: min(330px, 90vw);
+  overflow-wrap: anywhere;
+}
+.friend-detail > button:first-child {
+  font-size: 27px;
+}
+.friend-detail img {
+  margin: 0 auto 15px;
+  max-height: 60svh;
+}
+.friend-detail .textlink {
+  display: block;
+  margin: 12px auto;
+}
+.empty-list {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  max-width: 310px;
+  margin: 26px auto;
+}
+.snapshot {
+  width: 63%;
+  height: auto;
+  border: 7px solid #fffcf3;
+  box-shadow: 0 4px 8px #523d3029;
+  transform: rotate(3deg);
+}
+.empty-list p,
+.keepsake p:not(.signature),
+.visit p {
+  font:
+    19px/1.4 Baskerville,
+    Georgia,
+    serif;
+}
+.empty-list h2,
+.visit h2,
+.friend-detail h2,
+.keepsake h2 {
+  color: var(--wine);
+  font: 500 32px var(--hand);
+}
+.visit {
+  padding: 14px 0;
+  overflow-wrap: anywhere;
+}
+.visit > div {
+  border-bottom: 1px dashed var(--rule);
+  padding: 14px 0;
+}
+.visit p {
+  margin: 8px 0;
+  white-space: pre-wrap;
+}
+.visit-actions {
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.visit-actions button {
+  margin: 0;
+  font-size: 12px !important;
+}
+.entry {
+  max-width: 920px;
+  margin-bottom: 44px;
+}
+.keepsake {
+  position: relative;
+  padding: 23px;
+  margin: 18px auto;
+  transform: rotate(2deg);
+  width: min(96%, 380px);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.keepsake img {
+  max-height: 350px;
+  margin: auto;
+}
+.keepsake .plane {
+  margin: 24px auto;
+}
+.keepsake h2,
+.keepsake p {
+  margin: 12px 0;
+}
+.keepsake .signature {
+  margin-top: 25px;
+}
+.city-options {
+  padding: 5px 10px;
+  background: #fffbef;
+  box-shadow: 0 3px 8px #44301418;
+}
+.city-options button,
+.city-options small {
+  display: block;
+  text-align: left;
+  padding: 9px;
+  width: 100%;
+}
+.city-options button:hover {
+  background: #f1e2c7;
+}
+.chosen {
+  background: #eee3c9;
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+.chosen button {
+  margin-left: auto;
+}
+.portrait-pick {
+  font-size: 13px;
+  border: 1px solid var(--wine);
+  border-radius: 4px;
+  padding: 6px;
+  color: var(--wine);
+}
+.attachment label {
+  min-width: 0;
+}
+.book-friends {
+  font-size: 15px;
+  margin-left: auto;
+  margin-right: 22px;
+}
+@media (max-width: 900px) {
+  .places-layout {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    max-width: 620px;
+    margin: auto;
+  }
+  .directory-heading {
+    flex-wrap: wrap;
+    margin: 23px auto 28px;
+    max-width: 620px;
+  }
+  .directory-heading h1 {
+    order: 3;
+    width: 100%;
+    text-align: center;
+    margin-top: 10px;
+  }
+  .directory-heading .button {
+    padding: 0 12px;
+    font-size: 14px;
+    min-height: 42px;
+  }
+  .map-frame {
+    padding: 7px;
+    margin-bottom: 13px;
+  }
+  .map-note button {
+    font-size: 13px;
+  }
+  .view-switch {
+    justify-content: center;
+  }
+  .reader-heading {
+    flex-wrap: wrap;
+  }
+  .book-friends {
+    order: 3;
+    width: 100%;
+    margin: 4px 0 0;
+    font-size: 14px;
+  }
+  .places-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .list-panel {
+    display: contents;
+  }
+  .view-switch {
+    order: -1;
+  }
+  .month,
+  .find {
+    margin: 0;
+  }
+  .empty-list {
+    margin: 0 auto;
+  }
+}
+@media (max-width: 430px) {
+  .directory-heading h1 {
+    font-size: 32px;
+  }
+  .back {
+    font-size: 14px;
+  }
+  .map-note {
+    font-size: 16px;
+  }
+  .map-note button {
+    gap: 4px;
+  }
+  .attachment {
+    gap: 5px;
+  }
+  .portrait-pick {
+    max-width: 75px;
+  }
+  .people {
+    gap: 16px 10px;
+  }
+  .polaroid {
+    padding: 8px;
+  }
+  .view-switch a {
+    font-size: 15px;
+  }
+}

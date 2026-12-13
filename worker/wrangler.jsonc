@@ -1,0 +1,17 @@
+{
+  "name": "beyond-borders-inbox",
+  "main": "index.ts",
+  "compatibility_date": "2025-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "SITE_ORIGIN": "https://YOUR-OWNER.github.io",
+    "PRIVATE_REPO": "YOUR-OWNER/beyond-borders-submissions"
+  },
+  "ratelimits": [
+    {
+      "name": "SUBMISSION_LIMIT",
+      "namespace_id": "202612",
+      "simple": { "limit": 6, "period": 60 }
+    }
+  ]
+}

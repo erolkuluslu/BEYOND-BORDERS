@@ -1,0 +1,43 @@
+{
+  "name": "beyond-borders",
+  "private": true,
+  "license": "MIT",
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "npm run index && vite",
+    "index": "node scripts/collection.ts index",
+    "verify-memory": "node scripts/collection.ts verify",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.ts",
+    "build": "npm run index && npm run typecheck && vite build && node scripts/collection.ts budget",
+    "preview": "vite preview",
+    "archive": "npm run build && node scripts/collection.ts archive",
+    "lint": "prettier --check src shared scripts tests worker/index.ts vite.config.ts && npm run typecheck",
+    "test:browser": "node scripts/browser.mjs"
+  },
+  "dependencies": {
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "lucide-react": "0.563.0",
+    "zod": "3.25.76",
+    "page-flip": "2.0.7",
+    "@fontsource/cormorant-garamond": "^5.2.0",
+    "@fontsource/caveat": "^5.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "postcss": "8.5.25",
+    "@tailwindcss/postcss": "4.2.1",
+    "tailwindcss": "4.2.1",
+    "typescript": "5.9.3",
+    "vite": "7.2.6",
+    "prettier": "3.6.2",
+    "playwright": "1.56.1"
+  }
+}
