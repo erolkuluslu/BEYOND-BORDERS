@@ -31,7 +31,7 @@ function App() {
   const [added, setAdded] = useState(false)
   useEffect(() => {
     if (!added) return
-    const timeout = window.setTimeout(() => setAdded(false), 6500)
+    const timeout = window.setTimeout(() => setAdded(false), 12000)
     return () => window.clearTimeout(timeout)
   }, [added])
   const main = useRef<HTMLElement>(null)
@@ -108,7 +108,7 @@ function App() {
           <p role="status" className="save-notice">
             {localBook
               ? 'Added to your copy in this browser.'
-              : 'Received for automatic publication. Friends will see it once the site updates.'}
+              : 'Your page is saved. Friends will see it in a few minutes.'}
           </p>
         )}
         {page === 'home' ? (
