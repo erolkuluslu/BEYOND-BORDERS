@@ -3,6 +3,14 @@ import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 const browser = await chromium.launch()
 const url = new URL('../dist/index.html', import.meta.url).href
+async function checkContributionMode(page) {
+  if (await page.locator('meta[name="offline-book"]').count()) {
+    await page.getByLabel('Invitation code').waitFor()
+  } else {
+    await page.getByText('This archive is read-only.', { exact: false }).first().waitFor()
+    assert.equal(await page.getByRole('button', { name: 'Publish now' }).count(), 0)
+  }
+}
 try {
   for (const width of [1440, 390]) {
     const mobile = width === 390
@@ -47,7 +55,7 @@ try {
     await page.getByRole('button', { name: 'Preview my page' }).click()
     await page.locator('aside').getByText('Preview test.').waitFor()
     assert.equal(await page.getByRole('checkbox').count(), 0)
-    await page.getByLabel('Invitation code').waitFor()
+    await checkContributionMode(page)
     await page.getByText('Back to editing').click()
     assert.equal(await page.getByLabel('Name or nickname').inputValue(), 'Layout test')
     await page.goto(url + '#book/friends')
@@ -57,7 +65,7 @@ try {
     await page.getByLabel('Destination', { exact: true }).fill('istanbul')
     await page.getByRole('button', { name: 'İstanbul, Türkiye', exact: true }).click()
     await page.locator('aside').getByText('İstanbul, Türkiye').waitFor()
-    await page.getByLabel('Invitation code').waitFor()
+    await checkContributionMode(page)
     await page.goto(url + '#soundtrack')
     await page.getByRole('heading', { name: 'Across Borders' }).waitFor()
     assert.equal(await page.getByRole('article').count(), 3)

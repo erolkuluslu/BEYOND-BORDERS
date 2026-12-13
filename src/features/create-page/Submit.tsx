@@ -9,21 +9,25 @@ import {
   removeLocal,
   saveLocal,
 } from '../../localBook'
+import { submissionURL } from '../../../shared/publishing'
 import { memories } from '../../data'
 import { memorySchema, submissionSchema } from '../../../shared/schema'
 
 const configured = import.meta.env.VITE_SUBMIT_URL
 const checkServer = import.meta.env.DEV && !configured
-const endpoint = checkServer ? '/check-draft' : configured
-const connected =
-  location.protocol !== 'file:' &&
-  !!endpoint &&
-  (/^https:\/\//.test(endpoint) || (import.meta.env.DEV && endpoint.startsWith('http://localhost:')))
-const unavailable = 'This edition has no upload connection. Open the latest book from the organiser.'
+const endpoint = checkServer ? '/check-draft' : submissionURL(configured, import.meta.env.DEV)
+const connected = location.protocol !== 'file:' && !!endpoint
+export const canSubmit = connected || localBook
+const unavailable =
+  location.protocol === 'file:'
+    ? 'This archive is read-only. Use the live website to contribute.'
+    : 'Publishing is unavailable until the organiser connects the upload service. You can still preview your page.'
 export const submitLabel = localBook ? 'Add to my copy' : 'Publish now'
-export const visibility = localBook
-  ? 'Saved only in this browser on this device.'
-  : 'Published automatically on the website and GitHub. Only share what you have permission to publish.'
+export const visibility = !canSubmit
+  ? unavailable
+  : localBook
+    ? 'Saved only in this browser on this device.'
+    : 'Published automatically on the website and GitHub. Only share what you have permission to publish.'
 
 export async function send(
   input: unknown,

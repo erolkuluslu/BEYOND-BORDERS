@@ -36,6 +36,22 @@ The local archive contains a salted verifier for the offline invitation code. An
 
 Install from npm before deployment. Keep the resulting package lock with the source for reproducibility. The build uses [Vite](https://vite.dev/guide/), React, TypeScript and [Tailwind via PostCSS](https://tailwindcss.com/docs/installation/using-postcss). It embeds local Fontsource Caveat and Cormorant Garamond fonts and the [StPageFlip browser bundle](https://github.com/Nodlik/StPageFlip). React portals keep links, video and dialogs interactive. If packages are incomplete, a warning indicates a system font or simpler page turn. The browser test requires StPageFlip. A reduced-motion preference always switches to instant turns.
 
+## Connect the live form
+
+GitHub Pages serves the book. A separate Cloudflare Worker receives new pages, friend cards and travel plans. The invitation code stays on the Worker. An existing site with no upload connection needs the public Worker URL and a fresh Pages build. An already open tab will still have the previous build. Copy your text before refreshing.
+
+**On macOS**, run [Connect Publishing.command](<Connect Publishing.command>) from the Git checkout with Node 24, npm and the GitHub CLI installed. Sign in as the GitHub account that owns the site. The tool reads the actual GitHub Pages URL. Paste an existing Worker address, or press Return for guided setup. The first-time setup asks before creating the private repository and installing its workflow. It also opens Cloudflare login and the GitHub fine-grained token forms. Make a separate token for each repository as described in the [private setup guide](private-template/README.md). Enter credentials only at the hidden Terminal prompts. The tool checks the endpoint before setting the public variables and starting the Pages workflow.
+
+**Manual setup** is also available. Set `SITE_ORIGIN` on the Worker to the site's HTTPS origin. For a project hosted at `https://owner.github.io/project/`, use `https://owner.github.io`. Set `PRIVATE_REPO` to the actual private repository. After configuring the Worker and private publication workflow, open the public repository's **Settings → Secrets and variables → Actions → Variables**. Set `VITE_SUBMIT_URL` to the public Worker address ending in `/submit`. For a custom domain, set `SITE_ORIGIN` in the same GitHub variables list. Keep `DEPLOY_PAGES=true` and start **Actions → Build and publish the book → Run workflow** on main.
+
+To check the Worker without sending a page, run the following with the actual public addresses.
+
+```sh
+VITE_SUBMIT_URL=https://inbox.owner.workers.dev/submit node scripts/check-publishing.ts https://owner.github.io
+```
+
+This checks the browser's preflight request and verifies that the Worker rejects an empty code. It cannot verify token permissions or a successful publication. Confirm the full flow with nonpersonal content in staging. The Pages workflow runs this check before a live deployment. If the check fails, the previous site stays online.
+
 ## Connect the two repositories
 
 Use a separate directory for each working copy. These examples use placeholders. Replace `YOUR-OWNER` with your GitHub user or organisation. With an authenticated GitHub CLI, create empty repositories if they do not already exist.

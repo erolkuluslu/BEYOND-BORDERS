@@ -3,7 +3,7 @@ import { Camera, Video, X, Music2, Send } from 'lucide-react'
 import { type Memory, submissionSchema, track } from '../../../shared/schema'
 import { Page } from '../memory-book/Page'
 import { prepareMedia } from './media'
-import { send, Code, visibility, submitLabel } from './Submit'
+import { send, Code, canSubmit, visibility, submitLabel } from './Submit'
 import { CityField } from '../friends/CityField'
 import type { City } from '../../../shared/schema'
 import './create.css'
@@ -280,12 +280,18 @@ export default function Create() {
               </>
             ) : (
               <>
-                <Code />
-                {meter}
-                <button className="button" type="submit">
-                  <Send />
-                  {submitLabel}
-                </button>
+                {canSubmit ? (
+                  <>
+                    <Code />
+                    {meter}
+                    <button className="button" type="submit">
+                      <Send />
+                      {submitLabel}
+                    </button>
+                  </>
+                ) : (
+                  <p role="status">{visibility}</p>
+                )}
                 <button
                   className="textlink"
                   type="button"

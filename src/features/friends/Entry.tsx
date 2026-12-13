@@ -1,7 +1,7 @@
 import { useState, useEffect, type FormEvent } from 'react'
 import { Camera, Send, UserRound, X } from 'lucide-react'
 import type { City, Memory, Trip } from '../../../shared/schema'
-import { Code, send, visibility, submitLabel } from '../create-page/Submit'
+import { Code, send, canSubmit, visibility, submitLabel } from '../create-page/Submit'
 import { prepareMedia } from '../create-page/media'
 import { CityField } from './CityField'
 import { cityLabel, monthLabel } from './places'
@@ -139,17 +139,19 @@ export default function Entry({ travel, match }: { travel: boolean; match?: stri
                 )}
               </div>
             )}
-            <Code />
+            {canSubmit && <Code />}
             {progress !== undefined && <progress aria-label="Progress" value={progress} max="100" />}
             {feedback && (
               <p className="error" role="alert">
                 {feedback}
               </p>
             )}
-            <button className="button" type="submit">
-              <Send />
-              {submitLabel}
-            </button>
+            {canSubmit && (
+              <button className="button" type="submit">
+                <Send />
+                {submitLabel}
+              </button>
+            )}
             <a className="textlink" href={back}>
               Back to {travel ? 'travel plans' : 'friends'}
             </a>

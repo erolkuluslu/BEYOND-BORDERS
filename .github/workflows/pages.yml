@@ -24,10 +24,22 @@ jobs:
           node-version: 24
       - run: npm install --ignore-scripts --no-audit --no-fund
       - run: npm test
+      - name: Check publishing before replacing the live site
+        if: vars.DEPLOY_PAGES == 'true'
+        env:
+          VITE_SUBMIT_URL: ${{ vars.VITE_SUBMIT_URL }}
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN }}
+        run: |
+          site="${SITE_ORIGIN:-https://${GITHUB_REPOSITORY_OWNER,,}.github.io}"
+          node scripts/check-publishing.ts "$site"
       - run: npm run build
         env:
           VITE_SUBMIT_URL: ${{ vars.VITE_SUBMIT_URL }}
       - run: npx playwright install --with-deps chromium
+      - name: Test hosted preview and publishing with intercepted requests
+        run: node scripts/publishing-browser.mjs
+        env:
+          VITE_SUBMIT_URL: ${{ vars.VITE_SUBMIT_URL }}
       - run: npm run test:browser
       - uses: actions/upload-pages-artifact@v3
         with:

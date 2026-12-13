@@ -4,8 +4,8 @@
   "compatibility_date": "2025-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "vars": {
-    "SITE_ORIGIN": "https://YOUR-OWNER.github.io",
-    "PRIVATE_REPO": "YOUR-OWNER/beyond-borders-submissions"
+    "SITE_ORIGIN": "https://erolkuluslu.github.io",
+    "PRIVATE_REPO": "erolkuluslu/beyond-borders-submissions"
   },
   "ratelimits": [
     {
