@@ -45,11 +45,31 @@ const tripSchema = z
   })
   .strict()
 export type Trip = z.infer<typeof tripSchema>
+// The exchange itself. Pages without their own dates show this range.
+export const programmeDates = { from: '2026-11-30', to: '2026-12-09' }
+const datesSchema = z
+  .object({ from: z.string().date(), to: z.string().date() })
+  .strict()
+  .refine((d) => d.from <= d.to, 'The end date must not be before the start date.')
+export type Dates = z.infer<typeof datesSchema>
+export function formatDates({ from, to }: Dates) {
+  const part = (iso: string, options: Intl.DateTimeFormatOptions) =>
+    new Date(iso + 'T00:00:00Z').toLocaleDateString('en-GB', { ...options, timeZone: 'UTC' })
+  const full = { day: 'numeric', month: 'long', year: 'numeric' } as const
+  if (from === to) return part(from, full)
+  const sameYear = from.slice(0, 4) === to.slice(0, 4)
+  const sameMonth = sameYear && from.slice(5, 7) === to.slice(5, 7)
+  const start = sameMonth
+    ? part(from, { day: 'numeric' })
+    : part(from, sameYear ? { day: 'numeric', month: 'long' } : full)
+  return start + ' – ' + part(to, full)
+}
 const draft = z
   .object({
     author: z.object({ name: plain(50), country: plain(50).optional() }).strict(),
     title: plain(90).optional(),
     story: plain(2000).optional(),
+    dates: datesSchema.optional(),
     city: citySchema.optional(),
     portrait: z
       .string()

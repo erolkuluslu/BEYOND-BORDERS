@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { memorySchema, submissionSchema } from '../shared/schema.ts'
+import { memorySchema, submissionSchema, formatDates, programmeDates } from '../shared/schema.ts'
 import { budget } from '../scripts/collection.ts'
 
 const draft = { author: { name: 'Reader' }, story: 'A test message' }
@@ -20,6 +20,23 @@ test('accepts a simple message and excludes private or unsafe fields', () => {
   }
   assert.equal(submissionSchema.safeParse({ kind: 'memory', memory: page }).success, false)
   assert.ok(submissionSchema.safeParse({ kind: 'memory', memory: draft }).success)
+})
+test('accepts an optional date range and formats it for the page', () => {
+  assert.deepEqual(memorySchema.parse({ ...page, dates: programmeDates }).dates, programmeDates)
+  for (const dates of [
+    { from: '2026-12-09', to: '2026-11-30' },
+    { from: '2026-02-30', to: '2026-03-01' },
+    { from: '2026-11-30' },
+    { from: '2026-11-30', to: '2026-12-09', note: 'x' },
+  ])
+    assert.equal(memorySchema.safeParse({ ...page, dates }).success, false)
+  assert.equal(formatDates(programmeDates), '30 November – 9 December 2026')
+  assert.equal(formatDates({ from: '2026-12-01', to: '2026-12-09' }), '1 – 9 December 2026')
+  assert.equal(
+    formatDates({ from: '2026-12-30', to: '2027-01-02' }),
+    '30 December 2026 – 2 January 2027',
+  )
+  assert.equal(formatDates({ from: '2026-12-05', to: '2026-12-05' }), '5 December 2026')
 })
 test('allows one named Spotify track and removes sharing parameters', () => {
   const spotifyUrl = 'https://open.spotify.com/track/' + 'A'.repeat(22)

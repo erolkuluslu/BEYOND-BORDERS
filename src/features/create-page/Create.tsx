@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, type FormEvent } from 'react'
 import { Camera, Video, X, Music2, Send } from 'lucide-react'
-import { type Memory, submissionSchema, track } from '../../../shared/schema'
+import { type Memory, submissionSchema, track, programmeDates } from '../../../shared/schema'
 import { Page } from '../memory-book/Page'
 import { prepareMedia } from './media'
 import { send, Code, canSubmit, visibility, submitLabel } from './Submit'
@@ -15,6 +15,7 @@ export default function Create() {
   const [city, setCity] = useState<City>()
   const [portrait, setPortrait] = useState<string>()
   const [data, setData] = useState(empty)
+  const [dates, setDates] = useState(programmeDates)
   const [uploads, update] = useState<Upload[]>([])
   const [preview, setPreview] = useState(false)
   const [status, setStatus] = useState('')
@@ -34,11 +35,16 @@ export default function Create() {
   const photos = uploads.filter((u) => u.type === 'image').length
   const music = !!(data.link || data.song || data.artist)
   const validLink = track.test(data.link.trim())
+  // An empty end date means a single day. Clearing both falls back to the exchange dates.
+  const chosen =
+    dates.from || dates.to ? { from: dates.from || dates.to, to: dates.to || dates.from } : undefined
+  const badDates = !!chosen && chosen.from > chosen.to
   const memory = {
     author: { name: data.name.trim(), country: data.country.trim() || undefined },
     city,
     portrait,
     story: data.story.trim(),
+    dates: chosen,
     title: data.title.trim() || undefined,
     song: music
       ? { title: data.song.trim(), artist: data.artist.trim(), spotifyUrl: data.link.trim() }
@@ -57,6 +63,7 @@ export default function Create() {
     createdAt: new Date().toISOString().slice(0, 10),
     author: { ...memory.author, name: memory.author.name || 'Your name' },
     story: memory.story || 'Your words will appear here…',
+    dates: badDates ? undefined : chosen,
     song: validLink ? memory.song : undefined,
     media: memory.media as Memory['media'],
   }
@@ -185,6 +192,30 @@ export default function Create() {
                 <CityField label="My city (optional)" city={city} change={setCity} />
                 {field('title', 'Page title', 90)}
                 {field('story', 'Your memory', 2000, true, 'What would you like to remember?')}
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label>
+                    From
+                    <input
+                      type="date"
+                      name="from"
+                      value={dates.from}
+                      onChange={(e) => setDates({ ...dates, from: e.target.value })}
+                    />
+                  </label>
+                  <label>
+                    To <small>optional</small>
+                    <input
+                      type="date"
+                      name="to"
+                      value={dates.to}
+                      aria-invalid={badDates}
+                      onChange={(e) => setDates({ ...dates, to: e.target.value })}
+                    />
+                    {badDates && (
+                      <span className="error">The end date must not be before the start date.</span>
+                    )}
+                  </label>
+                </div>
                 <details>
                   <summary>
                     <Music2 size={18} /> Add a song <small>optional</small>

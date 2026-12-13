@@ -1,7 +1,7 @@
 import { mediaURL } from '../../localBook'
 import { useState, useRef } from 'react'
 import { Music2, X } from 'lucide-react'
-import type { Memory } from '../../../shared/schema'
+import { type Memory, formatDates, programmeDates } from '../../../shared/schema'
 import './book.css'
 
 export function Page({
@@ -15,12 +15,7 @@ export function Page({
 }) {
   const [photo, setPhoto] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
-  const date = new Date(m.createdAt + 'T00:00:00Z').toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  })
+  const date = formatDates(m.dates ?? programmeDates)
   return (
     <article className="story">
       <div className="date">{date}</div>
