@@ -19,7 +19,7 @@ export default function Home() {
               <path d="M4 20Q126 -1 290 12Q319 14 330 11 M23 22Q144 7 216 12 M348 11Q341 -3 336 6Q333 12 350 22C352 18 372 -2 358 2Q352 3 348 11 M364 16l22 4" />
             </svg>
           </div>
-          <p className="tagline">Different people, different songs, one shared memory.</p>
+          <p className="tagline">Ten days in Düsseldorf. Friends for a lot longer.</p>
           <div className="actions flex flex-wrap gap-4">
             <a className="button" href="#book">
               <BookOpen />
