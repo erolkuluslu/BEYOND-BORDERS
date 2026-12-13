@@ -59,7 +59,8 @@ function github(env: Env) {
   return async function api<T>(path: string, data?: unknown): Promise<T> {
     const response = await fetch('https://api.github.com/repos/' + env.PRIVATE_REPO + path, {
       method: data ? 'POST' : 'GET',
-      redirect: 'error',
+      // Workers reject redirect: 'error'. With 'manual', a redirect is not ok and fails below.
+      redirect: 'manual',
       headers: {
         'User-Agent': 'Beyond-Borders-Inbox',
         'Content-Type': 'application/json',
@@ -67,7 +68,8 @@ function github(env: Env) {
       },
       body: data ? JSON.stringify(data) : undefined,
     })
-    if (!response.ok) throw Error('Private inbox unavailable')
+    if (!response.ok)
+      throw Error('GitHub ' + response.status + ' on ' + (path || '/') + ': ' + (await response.text()).slice(0, 300))
     return response.json() as Promise<T>
   }
 }
@@ -158,7 +160,9 @@ export default {
       const { input } = result
       const publication = await submit(env, input)
       return Response.json({ ok: true, publication }, { status: 201, headers })
-    } catch {
+    } catch (error) {
+      // Visible only in the Cloudflare dashboard or `wrangler tail`.
+      console.error('Submission failed:', error instanceof Error ? error.message : error)
       return fail(
         502,
         'We could not confirm delivery. Please check with the organiser before trying again.',
