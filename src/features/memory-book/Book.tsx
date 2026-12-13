@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowLeft, ArrowRight, Feather, List, BookOpen } from 'lucide-react'
 import { memories } from '../../data'
@@ -129,13 +129,18 @@ export default function Book({ focusId }: { focusId?: string }) {
   const reduced = useQuery('(prefers-reduced-motion: reduce)')
   const step = single ? 1 : 2
   const [leaves] = useState(pages)
-  const [nodes] = useState(() =>
-    leaves.map((_, i) => {
-      const node = document.createElement('section')
-      node.className = 'leaf ' + (i % 2 ? 'right' : 'left')
-      if (!i) node.dataset.density = 'hard'
-      return node
-    }),
+  const [dimensions, resize] = useState('')
+  // PageFlip can update the inline styles of its old pages after destroy().
+  // Give each layout fresh portal targets, especially when motion is disabled.
+  const nodes = useMemo(
+    () =>
+      leaves.map((_, i) => {
+        const node = document.createElement('section')
+        node.className = 'leaf ' + (i % 2 ? 'right' : 'left')
+        if (!i) node.dataset.density = 'hard'
+        return node
+      }),
+    [leaves, reduced, single, dimensions],
   )
   const [current, show] = useState(() => {
     const index = memories.filter((m) => m.story).findIndex((m) => m.id === focusId)
@@ -148,7 +153,6 @@ export default function Book({ focusId }: { focusId?: string }) {
   const position = useRef(start)
   position.current = start
 
-  const [dimensions, resize] = useState('')
   useLayoutEffect(() => {
     if (!window.St || reduced) return
     const container = host.current!
@@ -185,7 +189,9 @@ export default function Book({ focusId }: { focusId?: string }) {
         showPageCorners: false,
         maxShadowOpacity: 0.42,
       })
-      flip.on('flip', (e) => show(e.data))
+      flip.on('flip', (e) => {
+        if (parent.isConnected) show(e.data)
+      })
       flip.loadFromHTML(nodes)
       api.current = flip
     } else parent.className = 'plain'
@@ -193,10 +199,6 @@ export default function Book({ focusId }: { focusId?: string }) {
       api.current?.destroy()
       api.current = null
       parent.remove()
-      for (const node of nodes) {
-        node.removeAttribute('style')
-        node.className = 'leaf ' + (nodes.indexOf(node) % 2 ? 'right' : 'left')
-      }
     }
   }, [nodes, reduced, single, step, dimensions])
 
