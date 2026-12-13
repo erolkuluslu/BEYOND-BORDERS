@@ -2,7 +2,11 @@
 
 A shared soundtrack and a handwritten book for Düsseldorf, December 2026.
 
-**To read a saved copy**, unzip `beyond-borders.zip` and open `index.html`. The current workspace also has a preview at `dist/index.html`. Reading the book works locally. Music playback needs Spotify, and sending pages requires the hosted site. The owner-supplied group photo is in `public/assets/duesseldorf.webp`. It appears on the home screen, in the opening letter and in the empty directory. Confirm permission to publish the photo before sharing the repository, site or ZIPs.
+Beyond Borders is a digital scrapbook for a group of Erasmus+ friends. Turn the pages, collect songs in three shared playlists and find friends planning a visit to the same city.
+
+The public source includes the Düsseldorf group photograph, an empty memory collection and placeholder Spotify links.
+
+**Photo rights.** The [Düsseldorf group photograph](public/assets/duesseldorf.webp) is shared here with the project and is expressly excluded from the MIT software license. All rights remain with their respective holders. Please replace it with your own photograph before redistributing this project or hosting your own edition. Keep the same filename or update `src/features/GroupPhoto.tsx` and `src/features/friends/Friends.tsx` with a new image and description.
 
 ## Run locally
 
