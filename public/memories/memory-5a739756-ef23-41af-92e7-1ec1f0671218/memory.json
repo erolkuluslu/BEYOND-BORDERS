@@ -1,0 +1,20 @@
+{
+  "author": {
+    "name": "Salvo"
+  },
+  "city": {
+    "name": "Adrano",
+    "country": "Italy",
+    "lat": 37.66,
+    "lon": 14.83
+  },
+  "portrait": "photo-01.webp",
+  "media": [
+    {
+      "type": "image",
+      "src": "photo-01.webp"
+    }
+  ],
+  "id": "memory-5a739756-ef23-41af-92e7-1ec1f0671218",
+  "createdAt": "2026-12-13"
+}
