@@ -33,7 +33,7 @@ try {
       : route.fulfill({ headers, status: 403, json: { error: 'Please check the invitation code.' } })
   })
   await page.goto(site + '#create')
-  const story = page.getByLabel('Your memory', { exact: true })
+  const story = page.locator('textarea[name="story"]')
   await page.getByLabel('Name or nickname').fill('Browser test')
   await story.fill('Draft retained after retry.')
   const preview = page.getByRole('button', { name: 'Preview my page' })
