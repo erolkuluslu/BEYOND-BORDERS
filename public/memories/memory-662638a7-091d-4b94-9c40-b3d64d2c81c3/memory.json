@@ -1,0 +1,26 @@
+{
+  "author": {
+    "name": "erol"
+  },
+  "city": {
+    "name": "Aalen",
+    "country": "Germany",
+    "lat": 48.84,
+    "lon": 10.09
+  },
+  "hometown": {
+    "name": "Bursa",
+    "country": "Türkiye",
+    "lat": 40.19,
+    "lon": 29.06
+  },
+  "portrait": "photo-01.webp",
+  "media": [
+    {
+      "type": "image",
+      "src": "photo-01.webp"
+    }
+  ],
+  "id": "memory-662638a7-091d-4b94-9c40-b3d64d2c81c3",
+  "createdAt": "2026-12-15"
+}
