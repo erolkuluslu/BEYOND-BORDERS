@@ -3,7 +3,7 @@ import { Camera, Video, X, Music2, Send } from 'lucide-react'
 import { type Memory, submissionSchema, track, programmeDates } from '../../../shared/schema'
 import { Page } from '../memory-book/Page'
 import { prepareMedia } from './media'
-import { send, Code, canSubmit, visibility, submitLabel } from './Submit'
+import { send, Code, LiveLink, canSubmit, visibility, submitLabel } from './Submit'
 import { CityField } from '../friends/CityField'
 import type { City } from '../../../shared/schema'
 import './create.css'
@@ -326,7 +326,10 @@ export default function Create() {
                     </button>
                   </>
                 ) : (
-                  <p role="status">{visibility}</p>
+                  <>
+                    <p role="status">{visibility}</p>
+                    <LiveLink />
+                  </>
                 )}
                 <button
                   className="textlink"

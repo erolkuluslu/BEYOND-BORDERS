@@ -91,6 +91,19 @@ export async function send(
   }
 }
 
+// A copy opened as a file cannot publish. Send people to the same screen on the live website.
+const live = /^https:\/\/[^\s<>"]+$/.test(import.meta.env.VITE_LIVE_URL ?? '')
+  ? (import.meta.env.VITE_LIVE_URL as string)
+  : ''
+export function LiveLink() {
+  if (canSubmit || location.protocol !== 'file:' || !live) return null
+  return (
+    <a className="button" href={live.replace(/#.*$/, '') + location.hash}>
+      Open the live website to publish
+    </a>
+  )
+}
+
 export function Code() {
   if (openUploads) return null
   return (

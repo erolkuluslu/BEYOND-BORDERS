@@ -1,7 +1,7 @@
 import { useState, useEffect, type FormEvent } from 'react'
 import { Camera, Send, UserRound, X } from 'lucide-react'
 import type { City, Memory, Trip } from '../../../shared/schema'
-import { Code, send, canSubmit, visibility, submitLabel } from '../create-page/Submit'
+import { Code, LiveLink, send, canSubmit, visibility, submitLabel } from '../create-page/Submit'
 import { prepareMedia } from '../create-page/media'
 import { CityField } from './CityField'
 import { cityLabel, monthLabel, placeLine } from './places'
@@ -165,6 +165,7 @@ export default function Entry({ travel, match }: { travel: boolean; match?: stri
                 {submitLabel}
               </button>
             )}
+            <LiveLink />
             <a className="textlink" href={back}>
               Back to {travel ? 'travel plans' : 'friends'}
             </a>
