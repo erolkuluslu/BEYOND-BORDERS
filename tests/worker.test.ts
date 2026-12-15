@@ -60,6 +60,14 @@ test('a local draft check validates the code and content without contacting GitH
     error: 'Please check the invitation code.',
   })
   assert.ok('error' in (await check(draft, '')))
+  // Temporary open mode skips only the code; content checks still apply.
+  const open = async (data: unknown) => {
+    const req = await request(data)
+    req.headers.set('X-Invitation-Code', 'wrong')
+    return validateSubmission(req, env.INVITATION_CODE, true)
+  }
+  assert.ok('input' in (await open(draft)))
+  assert.ok('error' in (await open(withPhoto)))
   assert.ok('error' in (await check(withPhoto)))
   const result = await check(draft)
   assert.ok('input' in result && result.input.kind === 'memory')

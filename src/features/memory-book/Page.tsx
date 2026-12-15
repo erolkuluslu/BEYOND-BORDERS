@@ -2,6 +2,7 @@ import { mediaURL } from '../../localBook'
 import { useState, useRef } from 'react'
 import { Music2, X } from 'lucide-react'
 import { type Memory, formatDates, programmeDates } from '../../../shared/schema'
+import { placeLine } from '../friends/places'
 import './book.css'
 
 export function Page({
@@ -66,9 +67,7 @@ export function Page({
       )}
       <div className="signature">
         {m.author.name}
-        {(m.author.country || m.city) && (
-          <small>{m.city ? m.city.name + ', ' + m.city.country : m.author.country}</small>
-        )}
+        {placeLine(m) && <small>{placeLine(m)}</small>}
       </div>
       <dialog
         aria-label="Photograph"

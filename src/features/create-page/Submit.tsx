@@ -18,6 +18,8 @@ const checkServer = import.meta.env.DEV && !configured
 const endpoint = checkServer ? '/check-draft' : submissionURL(configured, import.meta.env.DEV)
 const connected = location.protocol !== 'file:' && !!endpoint
 export const canSubmit = connected || localBook
+// Temporary: set the Actions variable VITE_OPEN_UPLOADS to true to hide the invitation code.
+export const openUploads = connected && !localBook && import.meta.env.VITE_OPEN_UPLOADS === 'true'
 const unavailable =
   location.protocol === 'file:'
     ? 'This archive is read-only. Use the live website to contribute.'
@@ -90,6 +92,7 @@ export async function send(
 }
 
 export function Code() {
+  if (openUploads) return null
   return (
     <label>
       Invitation code
@@ -156,7 +159,7 @@ export function RequestChange({ id }: { id: string }) {
             try {
               await send(
                 { kind: data.get('kind'), id, message: data.get('message') },
-                String(data.get('invitation')),
+                String(data.get('invitation') ?? ''),
                 () => {},
               )
               setSuccess(true)

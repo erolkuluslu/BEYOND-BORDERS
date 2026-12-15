@@ -8,6 +8,8 @@ export interface Env {
   PRIVATE_REPO: string
   SUBMISSION_TOKEN: string
   INVITATION_CODE: string
+  // Temporary: "true" accepts submissions without the invitation code.
+  OPEN_UPLOADS?: string
   SUBMISSION_LIMIT: { limit(input: { key: string }): Promise<{ success: boolean }> }
 }
 
@@ -40,10 +42,10 @@ async function parseSubmission(request: Request) {
 }
 
 // Local checks stop here. Only the deployed Worker can deliver a submission.
-export async function validateSubmission(request: Request, code: string) {
+export async function validateSubmission(request: Request, code: string, open = false) {
   const invalid = (status: number, error: string) => ({ status, error })
   if (!code) return invalid(503, 'Set the local invitation code before testing.')
-  if (!timingSafeEqual(digest(request.headers.get('X-Invitation-Code') || ''), digest(code)))
+  if (!open && !timingSafeEqual(digest(request.headers.get('X-Invitation-Code') || ''), digest(code)))
     return invalid(403, 'Please check the invitation code.')
   const size = Number(request.headers.get('Content-Length'))
   if (!Number.isSafeInteger(size) || size <= 0 || size > maxBody)
@@ -69,7 +71,14 @@ function github(env: Env) {
       body: data ? JSON.stringify(data) : undefined,
     })
     if (!response.ok)
-      throw Error('GitHub ' + response.status + ' on ' + (path || '/') + ': ' + (await response.text()).slice(0, 300))
+      throw Error(
+        'GitHub ' +
+          response.status +
+          ' on ' +
+          (path || '/') +
+          ': ' +
+          (await response.text()).slice(0, 300),
+      )
     return response.json() as Promise<T>
   }
 }
@@ -155,7 +164,7 @@ export default {
       const key = request.headers.get('CF-Connecting-IP') || 'local'
       if (!(await env.SUBMISSION_LIMIT.limit({ key })).success)
         return fail(429, 'Please wait a minute and try again.')
-      const result = await validateSubmission(request, env.INVITATION_CODE)
+      const result = await validateSubmission(request, env.INVITATION_CODE, env.OPEN_UPLOADS === 'true')
       if ('error' in result) return fail(result.status, result.error)
       const { input } = result
       const publication = await submit(env, input)

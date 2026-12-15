@@ -35,11 +35,13 @@ jobs:
       - run: npm run build
         env:
           VITE_SUBMIT_URL: ${{ vars.VITE_SUBMIT_URL }}
+          VITE_OPEN_UPLOADS: ${{ vars.VITE_OPEN_UPLOADS }}
       - run: npx playwright install --with-deps chromium
       - name: Test hosted preview and publishing with intercepted requests
         run: node scripts/publishing-browser.mjs
         env:
           VITE_SUBMIT_URL: ${{ vars.VITE_SUBMIT_URL }}
+          VITE_OPEN_UPLOADS: ${{ vars.VITE_OPEN_UPLOADS }}
       - run: npm run test:browser
       - uses: actions/upload-pages-artifact@v3
         with:

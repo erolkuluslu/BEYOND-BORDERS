@@ -4,12 +4,13 @@ import type { City, Memory, Trip } from '../../../shared/schema'
 import { Code, send, canSubmit, visibility, submitLabel } from '../create-page/Submit'
 import { prepareMedia } from '../create-page/media'
 import { CityField } from './CityField'
-import { cityLabel, monthLabel } from './places'
+import { cityLabel, monthLabel, placeLine } from './places'
 import { memories } from '../../data'
 
 export default function Entry({ travel, match }: { travel: boolean; match?: string }) {
   const plan = travel ? memories.find((m) => m.id === match)?.trip : undefined
   const [city, setCity] = useState<City | undefined>(plan?.destination)
+  const [hometown, setHometown] = useState<City>()
   const [month, setMonth] = useState(plan?.month ?? '')
   const [name, setName] = useState('')
   const [note, setNote] = useState('')
@@ -37,8 +38,9 @@ export default function Entry({ travel, match }: { travel: boolean; match?: stri
   }
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const invitation = String(new FormData(e.currentTarget).get('invitation'))
-    if (!city && (travel || !photo)) return setFeedback('Choose a city from the suggestions.')
+    const invitation = String(new FormData(e.currentTarget).get('invitation') ?? '')
+    if (travel ? !city : !city && !hometown && !photo)
+      return setFeedback('Choose a city from the suggestions.')
     const author = { name: name.trim() }
     const trip: Trip | undefined =
       travel && city
@@ -49,6 +51,7 @@ export default function Entry({ travel, match }: { travel: boolean; match?: stri
       : {
           author,
           city,
+          hometown,
           portrait: photo ? 'photo-01.webp' : undefined,
           media: photo ? [{ type: 'image', src: 'photo-01.webp' }] : [],
         }
@@ -80,7 +83,7 @@ export default function Entry({ travel, match }: { travel: boolean; match?: stri
             <p>
               {travel
                 ? 'Pick a destination to find others who want to go. Share a month or keep your dates open.'
-                : 'Choose your city and add a funny photo of yourself. You can also share just one of the two.'}
+                : 'Tell us where you live and where you are from, and add a funny photo of yourself. Any one of these is enough.'}
             </p>
             <p className="help">{visibility} Keep addresses and contact details private.</p>
             <label>
@@ -88,13 +91,23 @@ export default function Entry({ travel, match }: { travel: boolean; match?: stri
               <input required maxLength={50} value={name} onChange={(e) => setName(e.target.value)} />
             </label>
             <CityField
-              label={travel ? 'Destination' : 'My city'}
+              label={travel ? 'Destination' : 'Where I live'}
               city={city}
               change={(c) => {
                 setCity(c)
                 setFeedback('')
               }}
             />
+            {!travel && (
+              <CityField
+                label="Where I'm from"
+                city={hometown}
+                change={(c) => {
+                  setHometown(c)
+                  setFeedback('')
+                }}
+              />
+            )}
             {travel ? (
               <>
                 <label>
@@ -175,7 +188,7 @@ export default function Entry({ travel, match }: { travel: boolean; match?: stri
                     <UserRound size={60} />
                   </div>
                 )}
-                <h2>{city && cityLabel(city)}</h2>
+                <h2>{placeLine({ city, hometown, author: { name } })}</h2>
               </>
             )}
             <p className="signature">{name || 'Your name'}</p>

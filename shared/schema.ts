@@ -71,6 +71,7 @@ const draft = z
     story: plain(2000).optional(),
     dates: datesSchema.optional(),
     city: citySchema.optional(),
+    hometown: citySchema.optional(),
     portrait: z
       .string()
       .regex(/^photo-0[123]\.webp$/)
@@ -101,7 +102,7 @@ function validEntry(entry: z.infer<typeof draft>) {
   if (entry.story) return true
   // A directory card or trip does not create an empty book page or carry hidden media.
   return (
-    !!(entry.city || entry.portrait || entry.trip) &&
+    !!(entry.city || entry.hometown || entry.portrait || entry.trip) &&
     !entry.song &&
     !entry.title &&
     (entry.media ?? []).every((m) => m.src === entry.portrait)

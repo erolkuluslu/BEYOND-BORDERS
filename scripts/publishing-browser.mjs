@@ -5,6 +5,7 @@ import { chromium } from 'playwright'
 import { submissionURL } from '../shared/publishing.ts'
 
 const endpoint = submissionURL(process.env.VITE_SUBMIT_URL)
+const open = !!endpoint && process.env.VITE_OPEN_UPLOADS === 'true'
 const site = 'https://reader.test/BEYOND-BORDERS/'
 const publication = { id: 'memory-00000000-0000-4000-8000-000000000001', createdAt: '2026-12-12' }
 const browser = await chromium.launch()
@@ -28,7 +29,7 @@ try {
     if (req.method() !== 'POST') return route.abort()
     const code = req.headers()['x-invitation-code']
     attempts.push({ code, body: req.postData() })
-    return code === 'test-only'
+    return open || code === 'test-only'
       ? route.fulfill({ headers, status: 201, json: { ok: true, publication } })
       : route.fulfill({ headers, status: 403, json: { error: 'Please check the invitation code.' } })
   })
@@ -40,7 +41,9 @@ try {
   await preview.click()
   const invitation = page.getByLabel('Invitation code')
   const publish = page.getByRole('button', { name: 'Publish now' })
-  if (endpoint) {
+  if (open) {
+    assert.equal(await invitation.count(), 0)
+  } else if (endpoint) {
     await invitation.fill('wrong-code')
     await publish.click()
     await page.getByText('Please check the invitation code.').waitFor()
@@ -53,18 +56,22 @@ try {
   assert.equal(await story.inputValue(), 'Draft retained after retry.')
   if (endpoint) {
     await preview.click()
-    await invitation.fill('test-only')
+    if (!open) await invitation.fill('test-only')
     await publish.click()
     await page.waitForURL(site + '#book/page/' + publication.id)
     assert.deepEqual(
       attempts.map((a) => a.code),
-      ['wrong-code', 'test-only'],
+      open ? [''] : ['wrong-code', 'test-only'],
     )
-    assert.match(attempts[1].body, /Draft retained after retry/)
-    assert.doesNotMatch(attempts[1].body, /test-only/)
+    assert.match(attempts.at(-1).body, /Draft retained after retry/)
+    assert.doesNotMatch(attempts.at(-1).body, /test-only/)
   } else assert.equal(attempts.length, 0)
   console.log(
-    endpoint ? 'Mock publication retry passed' : 'Missing upload URL handled before submission',
+    open
+      ? 'Open publication without a code passed'
+      : endpoint
+        ? 'Mock publication retry passed'
+        : 'Missing upload URL handled before submission',
   )
 } finally {
   await browser.close()

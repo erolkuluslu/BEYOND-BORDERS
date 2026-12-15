@@ -13,6 +13,7 @@ const empty = { name: '', country: '', title: '', story: '', song: '', artist: '
 type Field = keyof typeof empty
 export default function Create() {
   const [city, setCity] = useState<City>()
+  const [hometown, setHometown] = useState<City>()
   const [portrait, setPortrait] = useState<string>()
   const [data, setData] = useState(empty)
   const [dates, setDates] = useState(programmeDates)
@@ -42,6 +43,7 @@ export default function Create() {
   const memory = {
     author: { name: data.name.trim(), country: data.country.trim() || undefined },
     city,
+    hometown,
     portrait,
     story: data.story.trim(),
     dates: chosen,
@@ -147,7 +149,7 @@ export default function Create() {
     try {
       const result = await send(
         parsed.data,
-        String(form.get('invitation')),
+        String(form.get('invitation') ?? ''),
         setProgress,
         Object.fromEntries(uploads.map((u) => [u.src, u.file])),
       )
@@ -189,7 +191,10 @@ export default function Create() {
                   {field('name', 'Name or nickname', 50, true)}
                   {field('country', 'Country', 50)}
                 </div>
-                <CityField label="My city (optional)" city={city} change={setCity} />
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <CityField label="Where I live (optional)" city={city} change={setCity} />
+                  <CityField label="Where I'm from (optional)" city={hometown} change={setHometown} />
+                </div>
                 {field('title', 'Page title', 90)}
                 {field('story', 'Your memory', 2000, true, 'What would you like to remember?')}
                 <div className="grid gap-4 sm:grid-cols-2">

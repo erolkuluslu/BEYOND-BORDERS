@@ -3,7 +3,7 @@ import { useState, useRef } from 'react'
 import { ArrowLeft, Plus, Users, Plane, Search, MapPin } from 'lucide-react'
 import { memories } from '../../data'
 import { RequestChange } from '../create-page/Submit'
-import { cityKey, cityLabel, fold, placesFor, monthLabel } from './places'
+import { cityKey, cityLabel, fold, placesFor, monthLabel, placeLine } from './places'
 import { Atlas } from './Atlas'
 import type { Memory } from '../../../shared/schema'
 import './friends.css'
@@ -11,7 +11,7 @@ import './friends.css'
 function Friend({ entry: m }: { entry: Memory }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const src = m.portrait && mediaURL(m.id, m.portrait)
-  const location = m.city ? cityLabel(m.city) : m.author.country
+  const location = placeLine(m)
   return (
     <article>
       <button className="polaroid" onClick={() => dialog.current?.showModal()}>
@@ -48,11 +48,9 @@ export default function Friends({ travel }: { travel: boolean }) {
   const places = placesFor(memories, travel, query, month, now)
   const people = memories.filter(
     (m) =>
-      (m.story || m.city || m.portrait) &&
+      (m.story || m.city || m.hometown || m.portrait) &&
       (!selected || (m.city && cityKey(m.city) === selected)) &&
-      fold(m.author.name + ' ' + (m.city ? cityLabel(m.city) : (m.author.country ?? ''))).includes(
-        fold(query),
-      ),
+      fold(m.author.name + ' ' + placeLine(m)).includes(fold(query)),
   )
   const shown = places.filter((p) => !selected || selected === cityKey(p.city))
   const action = travel ? 'Plan a visit' : 'Add my friend card'

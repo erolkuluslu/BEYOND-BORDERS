@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { citySchema, memorySchema, submissionSchema } from '../shared/schema.ts'
-import { cityKey, placesFor, fold } from '../src/features/friends/places.ts'
+import { cityKey, placesFor, fold, placeLine } from '../src/features/friends/places.ts'
 const author = { name: 'Test' }
 const city = { name: 'İstanbul', country: 'Türkiye', lat: 41.01, lon: 28.98 }
 const record = { author, id: 'memory-001', createdAt: '2026-12-12' }
@@ -20,6 +20,8 @@ test('allows standalone city, portrait or visit without a story or consent flag'
   const image = { src: 'photo-01.webp', type: 'image' }
   for (const fields of [
     { city },
+    { hometown: city },
+    { city: destination, hometown: city },
     { portrait: image.src, media: [image] },
     { trip: { destination, month: '2027-01' } },
     { story: 'Test message', city, portrait: image.src, media: [image] },
@@ -57,4 +59,14 @@ test('groups visits by destination and keeps flexible plans in month searches', 
   assert.equal(placesFor(records, true, 'reader 1', '', '2026-12')[0].people.length, 1)
   assert.equal(placesFor(records, false, 'istanbul', '', '2026-12')[0].people.length, 1)
   assert.equal(placesFor(records, false, 'rome', '', '2026-12').length, 0)
+})
+test('describes where someone lives and where they are from', () => {
+  assert.equal(
+    placeLine({ author, city: destination, hometown: city }),
+    'Rome, Italy · from İstanbul, Türkiye',
+  )
+  assert.equal(placeLine({ author, city, hometown: city }), 'İstanbul, Türkiye')
+  assert.equal(placeLine({ author, hometown: city }), 'From İstanbul, Türkiye')
+  assert.equal(placeLine({ author: { name: 'A', country: 'Italy' } }), 'Italy')
+  assert.equal(placeLine({ author }), '')
 })

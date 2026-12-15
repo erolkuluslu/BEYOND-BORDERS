@@ -50,9 +50,11 @@ export async function checkPublishing(raw: string | undefined, site: string, req
       'Configure PRIVATE_REPO, SUBMISSION_TOKEN, INVITATION_CODE and SUBMISSION_LIMIT on the Worker.',
     )
   if (response.status === 429) throw Error('The Worker is rate limited. Try again in one minute.')
+  // A code-protected Worker refuses the empty probe by code, an open one by size. Neither writes.
+  const { error } = (await response.json().catch(() => ({}))) as { error?: string }
   if (
-    response.status !== 403 ||
-    ((await response.json()) as { error?: string }).error !== 'Please check the invitation code.'
+    !(response.status === 403 && error === 'Please check the invitation code.') &&
+    !(response.status === 413 && error?.startsWith('Missing upload size'))
   )
     throw Error('The address did not respond like the Beyond Borders Worker.')
   return endpoint

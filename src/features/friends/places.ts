@@ -5,6 +5,15 @@ export function fold(value: string) {
 }
 export const cityKey = (city: City) => fold(city.name) + ',' + fold(city.country)
 export const cityLabel = (city: City) => city.name + ', ' + city.country
+// "Aalen, Germany · from Bursa, Türkiye" when someone lives away from home.
+export function placeLine(m: Pick<Memory, 'city' | 'hometown' | 'author'>) {
+  const { city, hometown } = m
+  if (city && hometown && cityKey(city) !== cityKey(hometown))
+    return cityLabel(city) + ' · from ' + cityLabel(hometown)
+  if (city) return cityLabel(city)
+  if (hometown) return 'From ' + cityLabel(hometown)
+  return m.author.country ?? ''
+}
 export function monthLabel(month?: string) {
   return month
     ? new Date(month + '-01T00:00:00Z').toLocaleDateString('en-GB', {
