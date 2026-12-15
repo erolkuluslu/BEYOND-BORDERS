@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { MapPin, X } from 'lucide-react'
 import { citySchema, type City } from '../../../shared/schema'
 import { cityKey, cityLabel, fold } from './places'
@@ -41,6 +41,13 @@ export function CityField({
     load([])
     notify('')
   }
+  // Look further automatically when the built-in list has no match, e.g. smaller towns.
+  const missing = term.length >= 3 && !local.length && !online.length && !message
+  useEffect(() => {
+    if (!missing) return
+    const timer = window.setTimeout(() => void search(), 600)
+    return () => window.clearTimeout(timer)
+  }, [missing, query])
   async function search() {
     wait(true)
     notify('Looking up cities…')

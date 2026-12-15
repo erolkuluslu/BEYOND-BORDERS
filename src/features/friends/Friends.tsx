@@ -48,7 +48,7 @@ export default function Friends({ travel }: { travel: boolean }) {
   const places = placesFor(memories, travel, query, month, now)
   const people = memories.filter(
     (m) =>
-      (m.story || m.city || m.hometown || m.portrait) &&
+      (m.city || m.hometown || m.portrait) &&
       (!selected || (m.city && cityKey(m.city) === selected)) &&
       fold(m.author.name + ' ' + placeLine(m)).includes(fold(query)),
   )
